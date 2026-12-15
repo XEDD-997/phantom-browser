@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="phantom_bg">#0d0d1a</color>
+    <color name="phantom_toolbar">#141428</color>
+    <color name="phantom_url_bar">#1e1e3a</color>
+    <color name="phantom_text">#e0e0e8</color>
+    <color name="phantom_hint">#666688</color>
+    <color name="phantom_icon">#9999bb</color>
+    <color name="phantom_accent">#7c5cff</color>
+    <color name="phantom_accent_dark">#5a3fd6</color>
+    <color name="phantom_divider">#252540</color>
+    <color name="phantom_danger">#ff4466</color>
+    <color name="shield_active">#00e676</color>
+    <color name="shield_relaxed">#ffab40</color>
+    <color name="badge_red">#ff1744</color>
+</resources>

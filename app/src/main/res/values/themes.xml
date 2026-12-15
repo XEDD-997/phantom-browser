@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Phantom" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/phantom_accent</item>
+        <item name="colorPrimaryDark">@color/phantom_accent_dark</item>
+        <item name="colorAccent">@color/phantom_accent</item>
+        <item name="android:windowBackground">@color/phantom_bg</item>
+        <item name="android:statusBarColor">@color/phantom_toolbar</item>
+        <item name="android:navigationBarColor">@color/phantom_toolbar</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="BottomSheetStyle" parent="Theme.MaterialComponents.DayNight.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/BottomSheetModalStyle</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+    </style>
+
+    <style name="BottomSheetModalStyle" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/BottomSheetCorners</item>
+        <item name="backgroundTint">@color/phantom_toolbar</item>
+    </style>
+
+    <style name="BottomSheetCorners" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopRight">16dp</item>
+        <item name="cornerSizeTopLeft">16dp</item>
+    </style>
+
+    <style name="DialogStyle" parent="Theme.MaterialComponents.DayNight.Dialog.Alert">
+        <item name="android:background">@color/phantom_toolbar</item>
+        <item name="android:textColor">@color/phantom_text</item>
+        <item name="colorAccent">@color/phantom_accent</item>
+    </style>
+</resources>
