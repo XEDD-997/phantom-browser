@@ -299,8 +299,93 @@ object PopupKiller {
             }
         }
 
+        // ===== 14. VIDEO PLAYER PROTECTION =====
+        function protectVideoPlayers() {
+            document.querySelectorAll('video').forEach(video => {
+                const videoRect = video.getBoundingClientRect();
+                if (videoRect.width < 50 || videoRect.height < 50) return;
+
+                let container = video.parentElement;
+                for (let i = 0; i < 5 && container; i++) {
+                    container.querySelectorAll('div, a, span').forEach(el => {
+                        if (el === video || el.contains(video)) return;
+                        const style = window.getComputedStyle(el);
+                        const elRect = el.getBoundingClientRect();
+
+                        if ((style.position === 'absolute' || style.position === 'fixed') &&
+                            parseFloat(style.opacity) <= 0.01 &&
+                            elRect.width > videoRect.width * 0.5 &&
+                            elRect.height > videoRect.height * 0.5) {
+                            el.remove();
+                            console.log('[Phantom] Removed click-catcher overlay on video');
+                        }
+
+                        if (el.tagName === 'A' && style.position === 'absolute' &&
+                            (elRect.width > 100 && elRect.height > 100)) {
+                            const href = (el.href || '').toLowerCase();
+                            if (href && !href.includes(window.location.hostname)) {
+                                el.remove();
+                                console.log('[Phantom] Removed ad link overlay on video');
+                            }
+                        }
+                    });
+                    container = container.parentElement;
+                }
+
+                video.setAttribute('controls', 'true');
+                video.style.position = 'relative';
+                video.style.zIndex = '9999';
+            });
+        }
+
+        // ===== 15. EXPOSE VIDEO FOR PIP =====
+        function notifyVideoState() {
+            const videos = document.querySelectorAll('video');
+            videos.forEach(video => {
+                if (video._phantomBound) return;
+                video._phantomBound = true;
+                video.addEventListener('play', () => {
+                    if (window.PhantomBridge) {
+                        window.PhantomBridge.onVideoPlay(
+                            video.videoWidth || 0,
+                            video.videoHeight || 0
+                        );
+                    }
+                });
+                video.addEventListener('pause', () => {
+                    if (window.PhantomBridge) {
+                        window.PhantomBridge.onVideoPause();
+                    }
+                });
+            });
+
+            document.querySelectorAll('iframe').forEach(iframe => {
+                try {
+                    const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
+                    if (iframeDoc) {
+                        iframeDoc.querySelectorAll('video').forEach(video => {
+                            if (video._phantomBound) return;
+                            video._phantomBound = true;
+                            video.addEventListener('play', () => {
+                                if (window.PhantomBridge) {
+                                    window.PhantomBridge.onVideoPlay(
+                                        video.videoWidth || 0,
+                                        video.videoHeight || 0
+                                    );
+                                }
+                            });
+                        });
+                    }
+                } catch(e) {}
+            });
+        }
+
         // Re-run overlay killer periodically for persistent popups
         setInterval(killOverlays, 2000);
+        setInterval(protectVideoPlayers, 3000);
+        setInterval(notifyVideoState, 4000);
+        setTimeout(protectVideoPlayers, 1500);
+        setTimeout(notifyVideoState, 2000);
 
         console.log('[Phantom] Shield active');
     })();

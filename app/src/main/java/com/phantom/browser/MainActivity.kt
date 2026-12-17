@@ -1,20 +1,25 @@
 package com.phantom.browser
 
 import android.annotation.SuppressLint
+import android.app.PictureInPictureParams
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.util.Rational
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebSettings
 import android.webkit.WebStorage
 import android.webkit.WebView
@@ -47,6 +52,9 @@ class MainActivity : AppCompatActivity() {
 
     private var blockedCount = 0
     private var totalBlockedSession = 0
+    private var isVideoPlaying = false
+    private var videoAspectRatio = Rational(16, 9)
+    private var isInPipMode = false
 
     companion object {
         private const val HOME_URL = "https://www.google.com"
@@ -180,6 +188,71 @@ class MainActivity : AppCompatActivity() {
 
         // Disable long press (prevents "open in new tab" popups)
         webView.setOnLongClickListener { true }
+
+        // Add JavaScript bridge for PiP communication
+        webView.addJavascriptInterface(PhantomBridge(), "PhantomBridge")
+    }
+
+    /**
+     * JavaScript bridge — receives video state from injected scripts.
+     */
+    inner class PhantomBridge {
+        @JavascriptInterface
+        fun onVideoPlay(width: Int, height: Int) {
+            isVideoPlaying = true
+            if (width > 0 && height > 0) {
+                videoAspectRatio = Rational(width, height)
+            }
+        }
+
+        @JavascriptInterface
+        fun onVideoPause() {
+            isVideoPlaying = false
+        }
+    }
+
+    /**
+     * Enter Picture-in-Picture mode.
+     */
+    private fun enterPiP() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val params = PictureInPictureParams.Builder()
+                .setAspectRatio(videoAspectRatio)
+                .build()
+            try {
+                enterPictureInPictureMode(params)
+            } catch (e: Exception) {
+                Snackbar.make(webView, "PiP not available", Snackbar.LENGTH_SHORT)
+                    .setBackgroundTint(Color.parseColor("#1a1a2e"))
+                    .setTextColor(Color.WHITE)
+                    .show()
+            }
+        }
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        // Auto-enter PiP when user presses home while video is playing
+        if (isVideoPlaying) {
+            enterPiP()
+        }
+    }
+
+    override fun onPictureInPictureModeChanged(
+        isInPictureInPictureMode: Boolean,
+        newConfig: Configuration
+    ) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        isInPipMode = isInPictureInPictureMode
+        if (isInPictureInPictureMode) {
+            // Hide UI elements in PiP
+            toolbar.visibility = View.GONE
+            findViewById<LinearLayout>(R.id.bottomNav)?.visibility = View.GONE
+        } else {
+            // Restore UI
+            toolbar.visibility = View.VISIBLE
+            findViewById<LinearLayout>(R.id.bottomNav)?.visibility = View.VISIBLE
+        }
     }
 
     private fun buildUserAgent(): String {
@@ -223,6 +296,11 @@ class MainActivity : AppCompatActivity() {
 
         refreshButton.setOnClickListener {
             webView.reload()
+        }
+
+        // PiP
+        findViewById<ImageButton>(R.id.pipButton).setOnClickListener {
+            enterPiP()
         }
 
         // Menu
