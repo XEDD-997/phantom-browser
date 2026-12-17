@@ -24,7 +24,7 @@ jobs:
           cache-read-only: false
 
       - name: Build the APK
-        run: gradle --no-daemon --retry assembleRelease || gradle --no-daemon assembleRelease
+        run: gradle --no-daemon assembleRelease
 
       - name: Name the APK
         run: |

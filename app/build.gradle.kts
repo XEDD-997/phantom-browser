@@ -3,6 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+// Every build on GitHub gets a higher version number, so a new APK installs over the old one.
+val buildNumber = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
+
 android {
     namespace = "com.phantom.browser"
     compileSdk = 34
@@ -11,18 +14,27 @@ android {
         applicationId = "com.phantom.browser"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = buildNumber
+        versionName = "1.0.$buildNumber"
+    }
+
+    // One fixed signing key, so updates install over the previous version (Android refuses a different key).
+    signingConfigs {
+        create("phantom") {
+            storeFile = file("phantom.keystore")
+            storePassword = "phantom-store"
+            keyAlias = "phantom"
+            keyPassword = "phantom-store"
+        }
     }
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("phantom")
+        }
+        debug {
+            signingConfig = signingConfigs.getByName("phantom")
         }
     }
 
